@@ -4,6 +4,19 @@
 
 import type { SignalKApp, Delta } from '../types';
 
+/** Every path the plugin publishes. Users wire dashboards to them. */
+export const DATA_PATHS = [
+  'noforeignland.savepoint',
+  'noforeignland.savepoint_local',
+  'noforeignland.sent_to_api',
+  'noforeignland.sent_to_api_local',
+  'noforeignland.status',
+  'noforeignland.status_boolean',
+  'noforeignland.source',
+] as const;
+
+export type DataPath = (typeof DATA_PATHS)[number];
+
 export class DataPathEmitter {
   private app: SignalKApp;
   private pluginId: string;
@@ -17,7 +30,7 @@ export class DataPathEmitter {
   /**
    * Emit SignalK delta for a data path
    */
-  emitDelta(path: string, value: unknown): void {
+  emitDelta(path: DataPath, value: unknown): void {
     try {
       const delta: Partial<Delta> = {
         context: 'vessels.self',
@@ -37,6 +50,31 @@ export class DataPathEmitter {
     } catch (err) {
       const error = err as Error;
       this.app.debug(`Failed to emit delta for ${path}:`, error.message);
+    }
+  }
+
+  /**
+   * Mark the data paths never stale. Each value stands until the next save,
+   * upload or health check replaces it. Signal K 2.38+ read the contract;
+   * 2.31-2.37 read the contract only from stored metadata, but the timeout
+   * from this delta, and a timeout of 0 means never stale.
+   */
+  declareNeverStale(): void {
+    try {
+      this.app.handleMessage(this.pluginId, {
+        context: 'vessels.self',
+        updates: [
+          {
+            meta: DATA_PATHS.map((path) => ({
+              path,
+              value: { updateContract: 'event', timeout: 0 },
+            })),
+          },
+        ],
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      this.app.debug('Failed to mark the data paths never stale:', message);
     }
   }
 
