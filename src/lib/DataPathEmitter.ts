@@ -4,10 +4,24 @@
 
 import type { SignalKApp, Delta } from '../types';
 
+/** Every path the plugin publishes. Users wire dashboards to them. */
+export const DATA_PATHS = [
+  'noforeignland.savepoint',
+  'noforeignland.savepoint_local',
+  'noforeignland.sent_to_api',
+  'noforeignland.sent_to_api_local',
+  'noforeignland.status',
+  'noforeignland.status_boolean',
+  'noforeignland.source',
+] as const;
+
+export type DataPath = (typeof DATA_PATHS)[number];
+
 export class DataPathEmitter {
   private app: SignalKApp;
   private pluginId: string;
   private currentError: string | null = null;
+  private declaring: Promise<void> | null = null;
 
   constructor(app: SignalKApp, pluginId: string) {
     this.app = app;
@@ -17,7 +31,7 @@ export class DataPathEmitter {
   /**
    * Emit SignalK delta for a data path
    */
-  emitDelta(path: string, value: unknown): void {
+  emitDelta(path: DataPath, value: unknown): void {
     try {
       const delta: Partial<Delta> = {
         context: 'vessels.self',
@@ -37,6 +51,34 @@ export class DataPathEmitter {
     } catch (err) {
       const error = err as Error;
       this.app.debug(`Failed to emit delta for ${path}:`, error.message);
+    }
+  }
+
+  /**
+   * Declare the data paths event-driven. Each value stands until the next
+   * save, upload or health check replaces it, so with stale data detection on,
+   * the server would otherwise null it once the default timeout has passed.
+   * The server stores the declaration and a value the user set keeps
+   * precedence. A start during a pass joins that pass.
+   */
+  declareEventPaths(): Promise<void> {
+    this.declaring ??= this.declareEach().finally(() => {
+      this.declaring = null;
+    });
+    return this.declaring;
+  }
+
+  private async declareEach(): Promise<void> {
+    // From signalk-server 2.30.0, before stale data detection arrived in 2.31.0.
+    if (!this.app.setDefaultMetadata) return;
+    // One at a time: each call rewrites the server's baseDeltas.json.
+    for (const path of DATA_PATHS) {
+      try {
+        await this.app.setDefaultMetadata(path, { updateContract: 'event' });
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        this.app.debug(`Failed to declare ${path} event-driven:`, message);
+      }
     }
   }
 

@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import fetch, { Response } from 'node-fetch';
 import createPlugin from '../../src/index';
+import { DATA_PATHS } from '../../src/lib/DataPathEmitter';
 import type { PluginConfig, TrackApi, TracksRequest } from '../../src/types';
 import { createMockApp } from '../mocks/signalk-app';
 
@@ -146,6 +147,63 @@ describe('plugin status', () => {
         'noforeignland.status_boolean',
       ])
     );
+    // Every path it publishes is declared event-driven at start.
+    for (const published of deltaPaths(app._mocks.handleMessage.mock.calls)) {
+      expect(DATA_PATHS).toContain(published);
+    }
+  });
+
+  it('declares its data paths event-driven at start', async () => {
+    const app = createMockApp({ dataDir, selfPath: livePosition() });
+    const setDefaultMetadata = vi
+      .fn<(path: string, value: Record<string, unknown>) => Promise<boolean>>()
+      .mockRejectedValueOnce(new Error('write failed'))
+      .mockResolvedValue(true);
+    app.setDefaultMetadata = setDefaultMetadata;
+    await createPlugin(app).start(CONFIG, vi.fn());
+
+    await vi.waitFor(() => {
+      expect(setDefaultMetadata).toHaveBeenCalledTimes(DATA_PATHS.length);
+    });
+    for (const path of DATA_PATHS) {
+      expect(setDefaultMetadata).toHaveBeenCalledWith(path, { updateContract: 'event' });
+    }
+  });
+
+  it('declares one path at a time, and a restart joins the pass in flight', async () => {
+    const app = createMockApp({ dataDir, selfPath: livePosition() });
+    let inFlight = 0;
+    let maxInFlight = 0;
+    const pending: (() => void)[] = [];
+    const setDefaultMetadata = vi.fn(() => {
+      inFlight += 1;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      return new Promise<boolean>((resolve) => {
+        pending.push(() => {
+          inFlight -= 1;
+          resolve(true);
+        });
+      });
+    });
+    app.setDefaultMetadata = setDefaultMetadata;
+    const plugin = createPlugin(app);
+    await plugin.start(CONFIG, vi.fn());
+    await plugin.stop();
+    await plugin.start(CONFIG, vi.fn());
+    expect(setDefaultMetadata).toHaveBeenCalledTimes(1);
+
+    for (let i = 0; i < DATA_PATHS.length; i++) {
+      await vi.waitFor(() => {
+        expect(pending.length).toBe(1);
+      });
+      pending.shift()?.();
+    }
+    await vi.waitFor(() => {
+      expect(inFlight).toBe(0);
+    });
+    expect(setDefaultMetadata).toHaveBeenCalledTimes(DATA_PATHS.length);
+    expect(maxInFlight).toBe(1);
+    await plugin.stop();
   });
 
   it('keeps a Tracks error ahead of a healthy GNSS check', async () => {
