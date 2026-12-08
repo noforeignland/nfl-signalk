@@ -65,7 +65,7 @@ class SignalkToNoforeignland {
     // instance; a message from the previous configuration must not outlive it.
     this.uploadError = null;
     this.gnssError = null;
-    void this.dataPathEmitter.declareEventPaths();
+    this.dataPathEmitter.declareNeverStale();
     try {
       const { options: migrated, migrated: wasMigrated } =
         await this.configManager.migrateOldConfig(config);

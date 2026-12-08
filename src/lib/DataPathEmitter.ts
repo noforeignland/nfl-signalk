@@ -21,7 +21,6 @@ export class DataPathEmitter {
   private app: SignalKApp;
   private pluginId: string;
   private currentError: string | null = null;
-  private declaring: Promise<void> | null = null;
 
   constructor(app: SignalKApp, pluginId: string) {
     this.app = app;
@@ -55,30 +54,27 @@ export class DataPathEmitter {
   }
 
   /**
-   * Declare the data paths event-driven. Each value stands until the next
-   * save, upload or health check replaces it, so with stale data detection on,
-   * the server would otherwise null it once the default timeout has passed.
-   * The server stores the declaration and a value the user set keeps
-   * precedence. A start during a pass joins that pass.
+   * Mark the data paths never stale. Each value stands until the next save,
+   * upload or health check replaces it. Signal K 2.38+ read the contract;
+   * 2.31-2.37 read the contract only from stored metadata, but the timeout
+   * from this delta, and a timeout of 0 means never stale.
    */
-  declareEventPaths(): Promise<void> {
-    this.declaring ??= this.declareEach().finally(() => {
-      this.declaring = null;
-    });
-    return this.declaring;
-  }
-
-  private async declareEach(): Promise<void> {
-    // From signalk-server 2.30.0, before stale data detection arrived in 2.31.0.
-    if (!this.app.setDefaultMetadata) return;
-    // One at a time: each call rewrites the server's baseDeltas.json.
-    for (const path of DATA_PATHS) {
-      try {
-        await this.app.setDefaultMetadata(path, { updateContract: 'event' });
-      } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        this.app.debug(`Failed to declare ${path} event-driven:`, message);
-      }
+  declareNeverStale(): void {
+    try {
+      this.app.handleMessage(this.pluginId, {
+        context: 'vessels.self',
+        updates: [
+          {
+            meta: DATA_PATHS.map((path) => ({
+              path,
+              value: { updateContract: 'event', timeout: 0 },
+            })),
+          },
+        ],
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      this.app.debug('Failed to mark the data paths never stale:', message);
     }
   }
 

@@ -84,7 +84,7 @@ noforeignland.status_boolean         0 = OK, 1 = error (no notification emitted;
 noforeignland.source                 Active GNSS source name
 ```
 
-Each value stands until the plugin replaces it, so `start()` declares all seven paths event-driven through `setDefaultMetadata` (`updateContract: 'event'`, `DATA_PATHS` in `DataPathEmitter`). With stale data detection on, the server would otherwise null them once its default timeout has passed. A new path goes into `DATA_PATHS` too.
+Each value stands until the plugin replaces it, so `start()` marks all seven paths never stale in a metadata delta (`updateContract: 'event'` for Signal K 2.38+, `timeout: 0` for 2.31-2.37; `DATA_PATHS` in `DataPathEmitter`). A new path goes into `DATA_PATHS` too.
 
 Don't rename or repurpose these paths without a breaking change (`!` in the PR title, `BREAKING CHANGE:` footer) that says what moved. Users wire dashboards to them.
 

@@ -21,6 +21,15 @@ export interface Update {
   timestamp?: string;
   $source?: string;
   values?: PathValue[];
+  meta?: Meta[];
+}
+
+/**
+ * Metadata for a path, as the plugin sends it.
+ */
+export interface Meta {
+  path: string;
+  value: Record<string, unknown>;
 }
 
 /**
@@ -49,11 +58,6 @@ export interface SignalKApp {
    * rejects when no plugin has registered the requested provider.
    */
   getTrackApi?: (providerId?: string) => Promise<TrackApi>;
-  /**
-   * Suggests metadata for a path without overriding what the user set, from
-   * signalk-server 2.30.0. Absent on older servers.
-   */
-  setDefaultMetadata?: (path: string, value: Record<string, unknown>) => Promise<boolean>;
   // Set by signalk-server from its own package.json; absent in older servers
   // and not guaranteed by @signalk/server-api, so read it defensively.
   config?: { version?: string };

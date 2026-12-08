@@ -22,7 +22,7 @@ The plugin records nothing itself. It decides what of the recorded track to uplo
 
 ## Startup (`src/index.ts`)
 
-1. Declare the seven `noforeignland.*` paths event-driven (`setDefaultMetadata`), so stale data detection does not null them between updates.
+1. Mark the seven `noforeignland.*` paths never stale in a metadata delta, so stale data detection does not null them between updates.
 2. Migrate a flat pre-1.1 configuration into the groups, flatten it and apply the defaults (`ConfigManager`, `configSchema`).
 3. Stop with a plugin error if there is no boat API key, or if the server has no Track API (signalk-server < 2.33).
 4. Create the data directory and wire up a `TrackUploader` with its dependencies: Tracks reader, NFL sender, state store, the 1.x pending file, and the live position.
