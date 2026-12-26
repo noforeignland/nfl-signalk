@@ -22,11 +22,12 @@ The plugin records nothing itself. It decides what of the recorded track to uplo
 
 ## Startup (`src/index.ts`)
 
-1. Migrate a flat pre-1.1 configuration into the groups, flatten it and apply the defaults (`ConfigManager`, `configSchema`).
-2. Stop with a plugin error if there is no boat API key, or if the server has no Track API (signalk-server < 2.33).
-3. Create the data directory and wire up a `TrackUploader` with its dependencies: Tracks reader, NFL sender, state store, the 1.x pending file, and the live position.
-4. Schedule the upload pass on the (randomised) cron, plus one pass two minutes after start, which gives the Tracks plugin time to register.
-5. Start the GNSS health check, which reads `navigation.position` from the server.
+1. Mark the seven `noforeignland.*` paths never stale in a metadata delta, so stale data detection does not null them between updates.
+2. Migrate a flat pre-1.1 configuration into the groups, flatten it and apply the defaults (`ConfigManager`, `configSchema`).
+3. Stop with a plugin error if there is no boat API key, or if the server has no Track API (signalk-server < 2.33).
+4. Create the data directory and wire up a `TrackUploader` with its dependencies: Tracks reader, NFL sender, state store, the 1.x pending file, and the live position.
+5. Schedule the upload pass on the (randomised) cron, plus one pass two minutes after start, which gives the Tracks plugin time to register.
+6. Start the GNSS health check, which reads `navigation.position` from the server.
 
 `stop()` cancels the cron, the delayed pass and the health check timers.
 

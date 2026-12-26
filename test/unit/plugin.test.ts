@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import fetch, { Response } from 'node-fetch';
 import createPlugin from '../../src/index';
+import { DATA_PATHS } from '../../src/lib/DataPathEmitter';
 import type { PluginConfig, TrackApi, TracksRequest } from '../../src/types';
 import { createMockApp } from '../mocks/signalk-app';
 
@@ -43,8 +44,8 @@ const oneFixAfterCursor: TrackApi = {
 
 const deltaPaths = (calls: unknown[][]): string[] =>
   calls.flatMap((call) => {
-    const delta = call[1] as { updates: { values: { path: string }[] }[] };
-    return delta.updates.flatMap((update) => update.values.map((value) => value.path));
+    const delta = call[1] as { updates: { values?: { path: string }[] }[] };
+    return delta.updates.flatMap((update) => (update.values ?? []).map((value) => value.path));
   });
 
 let dataDir: string;
@@ -146,6 +147,21 @@ describe('plugin status', () => {
         'noforeignland.status_boolean',
       ])
     );
+  });
+
+  it('marks its data paths never stale at start', async () => {
+    const app = createMockApp({ dataDir, selfPath: livePosition() });
+    await createPlugin(app).start(CONFIG, vi.fn());
+
+    const meta = app._mocks.handleMessage.mock.calls.flatMap((call) =>
+      (call[1] as { updates: { meta?: { path: string; value: unknown }[] }[] }).updates.flatMap(
+        (update) => update.meta ?? []
+      )
+    );
+    expect(meta.map((m) => m.path)).toEqual([...DATA_PATHS]);
+    for (const m of meta) {
+      expect(m.value).toEqual({ updateContract: 'event', timeout: 0 });
+    }
   });
 
   it('keeps a Tracks error ahead of a healthy GNSS check', async () => {

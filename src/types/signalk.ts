@@ -21,6 +21,15 @@ export interface Update {
   timestamp?: string;
   $source?: string;
   values?: PathValue[];
+  meta?: Meta[];
+}
+
+/**
+ * Metadata for a path, as the plugin sends it.
+ */
+export interface Meta {
+  path: string;
+  value: Record<string, unknown>;
 }
 
 /**
