@@ -42,6 +42,13 @@ The Tracks plugin records the position the server chooses for `navigation.positi
 * Positions far off the boat's track are filtered by the Tracks plugin ("Discard positions implying a speed above this").
 
 ## Upgrading from version 1
+Version 2 no longer records positions itself: the Tracks plugin does. An update of this plugin may not bring it along, so before or right after the update:
+1. Check that your Signal K server is 2.33 or later; update the server first if it is older.
+2. Install the **Tracks** plugin from the App Store (Appstore -> Available, search "Tracks").
+3. Make sure it is enabled under Server -> Plugin Config -> Tracks, and restart the Signal K server.
+
+Until both are in place, the plugin status says "This version needs Signal K server 2.33 or later and the Tracks plugin" or "The Tracks plugin is not running", and nothing is uploaded. Positions from before the Tracks plugin first runs are not recorded, so install it early.
+
 * Positions that version 1 had recorded but not uploaded yet (`pending.jsonl`) are uploaded once on the first start, and the file is removed.
 * These settings are gone: **Position source device** (use _Data -> Source Priority_, see above), **Maximum velocity** (the Tracks plugin filters glitches), **Directory to cache tracks** and **Keep track files on disk** (the Tracks plugin keeps your track).
 * An archive kept with "Keep track files on disk" (`sent.jsonl`) stays on your disk. To add it to your recorded track in the Tracks plugin:
