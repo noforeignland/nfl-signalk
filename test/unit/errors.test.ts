@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { describeFetchError, isMissingFile } from '../../src/utils/errors';
 
 describe('describeFetchError', () => {
-  const URL = 'https://www.noforeignland.com/home/api/v1/boat/tracking/track';
+  const URL = 'https://www.noforeignland.com/api/v1/boat/tracking/track';
 
   function fetchError(reason: string, extras: Record<string, unknown> = {}): Error {
     const err = new Error(`request to ${URL} failed, reason: ${reason}`);
