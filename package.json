@@ -61,7 +61,7 @@
   },
   "dependencies": {
     "@js-temporal/polyfill": "^0.5.1",
-    "cron": "^4.4.0",
+    "cron": "^5.0.1",
     "node-fetch": "^3.3.2",
     "typebox": "^1.4.2"
   },
