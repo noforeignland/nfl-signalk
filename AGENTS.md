@@ -13,7 +13,7 @@ The plugin is published to npm as `@noforeignland/signalk-to-noforeignland` and 
 ## Stack
 
 - **Language:** TypeScript 6.0 (held below 6.1 until typescript-eslint supports newer), `strict` + `strictTypeChecked` ESLint config (no `any`, no unsafe casts, no floating promises).
-- **Runtime:** Node.js ≥ 22.5, as the Tracks plugin (`node:sqlite`) needs (CI matrix: 22.x, 24.x). An ES module (`"type": "module"`). Needs signalk-server ≥ 2.33 for the Track API and the Tracks plugin, the latter declared in `package.json` as `signalk.recommends` (the App Store's optional-companion field, not an npm dependency).
+- **Runtime:** Node.js ≥ 22.5, as the Tracks plugin (`node:sqlite`) needs (CI matrix: 22.x, 24.x). An ES module (`"type": "module"`). Needs signalk-server ≥ 2.33 for the Track API, and a track provider; the default one, the Tracks plugin, is declared in `package.json` as `signalk.recommends` (the App Store's optional-companion field, not an npm dependency).
 - **Build:** `vite build` bundles `src/` into one ES module, `dist/index.js`, with node built-ins and runtime dependencies left external. `vite-plugin-checker` runs `tsc` and fails the build on a type error; `vite-plugin-dts` writes the declarations. Config is `vite.config.ts`. `dist/` is the only thing published to npm.
 - **Tests:** Vitest, configured in the `test` block of `vite.config.ts`. Coverage (`@vitest/coverage-v8`, 80 % thresholds) counts the source files the tests load. Vitest does not typecheck, so `npm run typecheck` also checks `test/` through `tsconfig.eslint.json`.
 - **Lint/format:** ESLint flat config (`eslint.config.mjs`) + Prettier (`.prettierrc`).
@@ -28,7 +28,7 @@ src/
   lib/                  # One responsibility per module
     ConfigManager.ts    # Config migration, flattening with defaults, CRON randomisation
     configSchema.ts     # typebox schema of the settings form, CONFIG_DEFAULTS
-    TrackUploader.ts    # One upload pass: drain 1.x pending, read Tracks, filter, upload in chunks
+    TrackUploader.ts    # One upload pass: drain 1.x pending, read the track, filter, upload in chunks
     TrackSource.ts      # Reads the own vessel's fixes from the Track API, checks the answer
     TrackSender.ts      # POSTs fixes to the NFL API with retry
     UploadState.ts      # upload-state.json: cursor, last fix looked at, last fix uploaded
@@ -75,7 +75,7 @@ On disk (under the plugin's data directory):
 Signal K deltas emitted (consumed by Node-RED, KIP, dashboards):
 
 ```
-noforeignland.savepoint              ISO8601 time of the newest fix the Tracks plugin recorded
+noforeignland.savepoint              ISO8601 time of the newest fix the track provider recorded
 noforeignland.savepoint_local        Locale string of the same
 noforeignland.sent_to_api            ISO8601 of last successful upload
 noforeignland.sent_to_api_local      Locale string of the same
@@ -138,7 +138,7 @@ npm run validate          typecheck + lint + test:coverage  ← the full chain
 - **NFL does not deduplicate.** Every point it is sent is stored, and a resent stretch draws a fan of lines on the map. The cursor in `upload-state.json` only moves after NFL accepted a chunk, and a first start (or an unreadable state) begins at the last 1.x pending fix or at now, never earlier. Don't add a path that can move it backwards.
 - **`getTracks` called in-process skips the server's HTTP normalisation.** Without `contexts` it returns every vessel, not the own one; `duration` and `P1D` are not resolved. Always pass `contexts: ['vessels.self']` and a `from` instant.
 - **Speed is measured between consecutive recorded fixes**, not from the last uploaded one: after a week at anchor, the average speed since the anchorage stays below any threshold long after the boat has left.
-- **Source selection and glitch filtering belong to the server and the Tracks plugin**: the server's source priority for `navigation.position`, and the Tracks plugin's `maxSpeedKnots`. This plugin has no settings for either any more.
+- **Source selection and glitch filtering belong to the server and the Tracks plugin**: the server's source priority for `navigation.position`, and the track provider's filtering (the Tracks plugin's `maxSpeedKnots`). This plugin has no settings for either any more.
 - **API retry policy:** retry on network errors and 5xx only. 4xx (especially 401 "invalid BOAT API key") must surface to the user immediately — don't make them wait through three retries to see a config error.
 
 ## Where to look

@@ -37,6 +37,8 @@ On an older Signal K server, for example the one bundled with an older Venus OS,
 ### Another track provider
 If another plugin already records your track and registers as a Track API provider, such as [signalk-parquet](https://github.com/motamman/signalk-parquet), you do not need the Tracks plugin. Enter its plugin id (`signalk-parquet`) under **Expert Settings -> Track provider**. It has to be recording `navigation.position` for your own vessel. The providers your server knows are listed at `/signalk/v2/api/tracks/_providers`.
 
+Glitch filtering is up to the provider you choose. This plugin uploads what it is given, so a single wrong GPS position returned by the provider ends up on noforeignland.com.
+
 Changing the provider does not upload anything again: the plugin continues from its last upload. Positions recorded more than once every 10 seconds by another provider are thinned to that spacing.
 
 ### More than one GNSS receiver
@@ -44,7 +46,7 @@ The Tracks plugin records the position the server chooses for `navigation.positi
 
 ### Advanced and Expert Settings
 * **Minimum boat move to upload** (default 80 m), **Minimum boat speed to upload** (default 1.5 knots) and **Minimum time between uploaded positions** (default 60 s) decide which recorded positions are sent, so swinging at anchor does not fill your track on noforeignland.com. The Tracks plugin keeps every recorded position regardless.
-* Positions far off the boat's track are filtered by the Tracks plugin ("Discard positions implying a speed above this").
+* With the Tracks plugin, positions far off the boat's track are filtered by it ("Discard positions implying a speed above this").
 
 ## Upgrading from version 1
 Version 2 no longer records positions itself: the Tracks plugin does. An update of this plugin may not bring it along, so before or right after the update:
@@ -52,7 +54,7 @@ Version 2 no longer records positions itself: the Tracks plugin does. An update 
 2. Install the **Tracks** plugin from the App Store (Apps & Plugins -> Store, search "Tracks").
 3. Make sure it is enabled under Apps & Plugins -> Configuration -> Tracks, and restart the Signal K server.
 
-Until both are in place, the plugin status says "This version needs Signal K server 2.33 or later and the Tracks plugin" or "The Tracks plugin is not running", and nothing is uploaded. Positions from before the Tracks plugin first runs are not recorded, so install it early.
+Until both are in place, the plugin status says "This version needs Signal K server 2.33 or later and a track provider such as the Tracks plugin" or "The Tracks plugin is not running", and nothing is uploaded. Positions from before the Tracks plugin first runs are not recorded, so install it early.
 
 * Positions that version 1 had recorded but not uploaded yet (`pending.jsonl`) are uploaded once on the first start, and the file is removed.
 * These settings are gone: **Position source device** (use _Data -> Priorities_, see above), **Maximum velocity** (the Tracks plugin filters glitches), **Directory to cache tracks** and **Keep track files on disk** (the Tracks plugin keeps your track).
@@ -72,7 +74,7 @@ Until both are in place, the plugin status says "This version needs Signal K ser
 
 ## Data paths created by this plugin
 ```
-noforeignland.savepoint         - ISO8601 timestamp - time of the newest position the Tracks plugin recorded
+noforeignland.savepoint         - ISO8601 timestamp - time of the newest position the track provider recorded
 noforeignland.savepoint_local   - locale timestamp  - the same, in local time
 noforeignland.sent_to_api       - ISO8601 timestamp - last successful transfer to the API
 noforeignland.sent_to_api_local - locale timestamp  - last successful transfer to the API
