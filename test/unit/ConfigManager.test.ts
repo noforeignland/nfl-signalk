@@ -114,3 +114,17 @@ describe('ConfigManager.migrateOldConfig', () => {
     expect(app._mocks.savePluginOptions).not.toHaveBeenCalled();
   });
 });
+
+describe('flattenConfig trackProvider', () => {
+  const manager = new ConfigManager(createMockApp());
+
+  it('defaults to the Tracks plugin, also when the field is blank', () => {
+    expect(manager.flattenConfig({}).trackProvider).toBe('tracks');
+    expect(manager.flattenConfig({ expert: { trackProvider: '  ' } }).trackProvider).toBe('tracks');
+  });
+
+  it('takes the configured provider id without surrounding spaces', () => {
+    const config = { expert: { trackProvider: ' signalk-parquet ' } };
+    expect(manager.flattenConfig(config).trackProvider).toBe('signalk-parquet');
+  });
+});

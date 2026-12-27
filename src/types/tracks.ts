@@ -13,6 +13,8 @@ export interface TracksRequest {
   contexts?: string[];
   from?: Temporal.Instant;
   times?: boolean;
+  /** The most points per track. A provider may thin a longer track to fit. */
+  maxPoints?: number;
 }
 
 export interface TrackApi {

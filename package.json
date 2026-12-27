@@ -8,12 +8,12 @@
       "./doc/screenshots/1_nfl_phone-8.jpg",
       "./doc/screenshots/2_nfl_phone-7.jpg"
     ],
-    "requires": [
+    "recommends": [
       "@signalk/tracks-plugin"
     ]
   },
   "version": "2.0.0",
-  "description": "Uploads the track the Signal K Tracks plugin records to noforeignland.com",
+  "description": "Uploads the track recorded by the Signal K Tracks plugin or another track provider to noforeignland.com",
   "type": "module",
   "exports": {
     ".": {

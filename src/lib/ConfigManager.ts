@@ -79,6 +79,7 @@ export class ConfigManager {
       trackFrequency: options.expert?.trackFrequency ?? CONFIG_DEFAULTS.trackFrequency,
       apiCron: options.expert?.apiCron || CONFIG_DEFAULTS.apiCron,
       apiTimeout: options.expert?.apiTimeout ?? CONFIG_DEFAULTS.apiTimeout,
+      trackProvider: options.expert?.trackProvider?.trim() || CONFIG_DEFAULTS.trackProvider,
     };
   }
 

@@ -2,7 +2,7 @@
 Effortlessly log your boat's movement to **noforeignland.com**
 
 ## Features
-* Uploads your boat's track to noforeignland.com, as recorded by the Signal K [Tracks](https://github.com/SignalK/tracks) plugin
+* Uploads your boat's track to noforeignland.com, as recorded by the Signal K [Tracks](https://github.com/SignalK/tracks) plugin or another track provider
 * Sends detailed tracks of your entire trip, not just your final position
 * Uploads in near real time, or holds back until you stop and have a data connection
 * Catches up after time offline: whatever was recorded meanwhile is sent once the connection is back
@@ -17,7 +17,7 @@ Effortlessly log your boat's movement to **noforeignland.com**
 
 ## Requirements
 * **Signal K server 2.33 or later**
-* The **Tracks** plugin (`@signalk/tracks-plugin`), installed and enabled. The App Store offers to install it together with this plugin, and it starts recording as soon as it is installed.
+* A plugin that records your track and answers the Signal K Track API. The default is the **Tracks** plugin (`@signalk/tracks-plugin`), installed and enabled: the App Store recommends it with this plugin, and it starts recording as soon as it is installed. See [Another track provider](#another-track-provider) to use a different one.
 * An internet connection is required in order to update noforeignland.com
 * A navigation.position data path inside Signal K for self, which is your current GNSS position
 * A **noforeignland.com** account
@@ -33,6 +33,11 @@ On an older Signal K server, for example the one bundled with an older Venus OS,
 1. Restart the Signal K server after installing the plugins
 2. Add your boat's API Key under _Apps & Plugins -> Configuration -> Signal K to Noforeignland -> Boat API Key_
 3. Hit "Save Configuration". The plugin starts right away and sends your boat's position about two minutes later
+
+### Another track provider
+If another plugin already records your track and registers as a Track API provider, such as [signalk-parquet](https://github.com/motamman/signalk-parquet), you do not need the Tracks plugin. Enter its plugin id (`signalk-parquet`) under **Expert Settings -> Track provider**. It has to be recording `navigation.position` for your own vessel. The providers your server knows are listed at `/signalk/v2/api/tracks/_providers`.
+
+Changing the provider does not upload anything again: the plugin continues from its last upload. Positions recorded more than once every 10 seconds by another provider are thinned to that spacing.
 
 ### More than one GNSS receiver
 The Tracks plugin records the position the server chooses for `navigation.position`. If you have several receivers (a GPS, an AIS transponder, a chart plotter), set a source priority for `navigation.position` under _Data -> Priorities_ in the Admin UI. Without one, positions from all receivers are mixed and the track zigzags.

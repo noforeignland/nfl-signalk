@@ -1,13 +1,17 @@
 /**
  * Signal K plugin that uploads the own vessel's track, as recorded by the
- * Tracks plugin, to noforeignland.com
+ * configured Track API provider, to noforeignland.com
  */
 
 import { CronJob } from 'cron';
 import type { SignalKApp, Plugin, PluginConfig, ConfigSchema } from './types';
 import { ConfigManager } from './lib/ConfigManager';
 import { TrackSender } from './lib/TrackSender';
-import { TrackSource, TrackApiUnsupportedError, TracksNotRunningError } from './lib/TrackSource';
+import {
+  TrackSource,
+  TrackApiUnsupportedError,
+  TrackProviderUnavailableError,
+} from './lib/TrackSource';
 import { TrackUploader, type PassResult, type UploaderDeps } from './lib/TrackUploader';
 import { UploadStateStore } from './lib/UploadState';
 import { PendingFile, legacyPendingFile } from './lib/PendingDrain';
@@ -16,7 +20,7 @@ import { HealthMonitor } from './lib/HealthMonitor';
 import { DataPathEmitter } from './lib/DataPathEmitter';
 import { createDir } from './lib/DirectoryUtils';
 
-/** The Tracks plugin may register after this one starts; give it time before the first pass. */
+/** The track provider may register after this one starts; give it time before the first pass. */
 const FIRST_PASS_DELAY_MS = 2 * 60 * 1000;
 
 class SignalkToNoforeignland {
@@ -35,7 +39,7 @@ class SignalkToNoforeignland {
   private lastSavepoint: Date | null = null;
   private lastSuccessfulTransfer: Date | null = null;
   // An upload error outranks a GNSS warning, so a healthy GNSS check cannot
-  // clear a message about the Tracks plugin or the NFL API.
+  // clear a message about the track provider or the NFL API.
   private uploadError: string | null = null;
   private gnssError: string | null = null;
 
@@ -53,7 +57,7 @@ class SignalkToNoforeignland {
     return {
       id: this.pluginId,
       name: this.pluginName,
-      description: 'Uploads the track recorded by the Tracks plugin to noforeignland.com',
+      description: 'Uploads your recorded track to noforeignland.com',
       schema: this.getSchema(),
       start: this.start.bind(this),
       stop: this.stop.bind(this),
@@ -87,7 +91,7 @@ class SignalkToNoforeignland {
       const store = new UploadStateStore(dataDir);
       // The configuration as 1.x saved it still names its track directory.
       const pending = new PendingFile(legacyPendingFile(config, dataDir));
-      const source = new TrackSource(this.app);
+      const source = new TrackSource(this.app, options.trackProvider);
       const sender = new TrackSender(this.app, options);
 
       const deps: UploaderDeps = {
@@ -172,7 +176,7 @@ class SignalkToNoforeignland {
       const message = error instanceof Error ? error.message : String(error);
       this.app.debug('Upload pass failed:', message);
       this.uploadError =
-        error instanceof TracksNotRunningError || error instanceof TrackApiUnsupportedError
+        error instanceof TrackProviderUnavailableError || error instanceof TrackApiUnsupportedError
           ? message
           : `Failed to send track - ${message}`;
     }

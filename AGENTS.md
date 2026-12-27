@@ -6,14 +6,14 @@ This file is the single source of truth for agent behaviour. `CLAUDE.md` is a sy
 
 ## What this project is
 
-`@noforeignland/signalk-to-noforeignland` is a [Signal K](https://signalk.org/) server plugin that uploads the own vessel's track to **noforeignland.com**. It records nothing itself: the [Tracks](https://github.com/SignalK/tracks) plugin records the track, and this plugin reads it through the server's Track API (`app.getTrackApi('tracks')`, signalk-server ≥ 2.33) and uploads what is new since its last upload. It runs inside a Signal K server (typically `~/.signalk` on Linux, or `/data/conf/signalk` on a Victron Cerbo GX).
+`@noforeignland/signalk-to-noforeignland` is a [Signal K](https://signalk.org/) server plugin that uploads the own vessel's track to **noforeignland.com**. It records nothing itself: a Track API provider records the track, by default the [Tracks](https://github.com/SignalK/tracks) plugin, and this plugin reads it through the server's Track API (`app.getTrackApi(providerId)`, signalk-server ≥ 2.33) and uploads what is new since its last upload. It runs inside a Signal K server (typically `~/.signalk` on Linux, or `/data/conf/signalk` on a Victron Cerbo GX).
 
 The plugin is published to npm as `@noforeignland/signalk-to-noforeignland` and installed from the Signal K Appstore.
 
 ## Stack
 
 - **Language:** TypeScript 6.0 (held below 6.1 until typescript-eslint supports newer), `strict` + `strictTypeChecked` ESLint config (no `any`, no unsafe casts, no floating promises).
-- **Runtime:** Node.js ≥ 22.5, as the Tracks plugin (`node:sqlite`) needs (CI matrix: 22.x, 24.x). An ES module (`"type": "module"`). Needs signalk-server ≥ 2.33 for the Track API and the Tracks plugin, declared in `package.json` as `signalk.requires` (the App Store's mandatory-companion field, not an npm dependency).
+- **Runtime:** Node.js ≥ 22.5, as the Tracks plugin (`node:sqlite`) needs (CI matrix: 22.x, 24.x). An ES module (`"type": "module"`). Needs signalk-server ≥ 2.33 for the Track API and the Tracks plugin, the latter declared in `package.json` as `signalk.recommends` (the App Store's optional-companion field, not an npm dependency).
 - **Build:** `vite build` bundles `src/` into one ES module, `dist/index.js`, with node built-ins and runtime dependencies left external. `vite-plugin-checker` runs `tsc` and fails the build on a type error; `vite-plugin-dts` writes the declarations. Config is `vite.config.ts`. `dist/` is the only thing published to npm.
 - **Tests:** Vitest, configured in the `test` block of `vite.config.ts`. Coverage (`@vitest/coverage-v8`, 80 % thresholds) counts the source files the tests load. Vitest does not typecheck, so `npm run typecheck` also checks `test/` through `tsconfig.eslint.json`.
 - **Lint/format:** ESLint flat config (`eslint.config.mjs`) + Prettier (`.prettierrc`).

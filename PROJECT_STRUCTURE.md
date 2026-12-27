@@ -7,7 +7,7 @@ How the plugin is put together. `AGENTS.md` lists the modules and the convention
 ```
 GNSS ──► Signal K server ──► Tracks plugin ──► its SQLite store (the own vessel's track)
          (source priority                            │
-          picks one receiver)                        │ app.getTrackApi('tracks').getTracks(
+          picks one receiver)                        │ app.getTrackApi(providerId).getTracks(
                                                      │   { contexts: ['vessels.self'], from, times: true })
                                                      ▼
                                   this plugin, every cron tick (TrackUploader.run)
