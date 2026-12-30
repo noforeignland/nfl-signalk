@@ -1,7 +1,7 @@
 /**
  * Chooses which recorded fixes are worth uploading. Tracks records the own
- * vessel every minute whether it is sailing or swinging at anchor; NFL wants
- * the passage, not the swinging.
+ * vessel every few seconds whether it is sailing or swinging at anchor; NFL
+ * wants the passage, not the swinging.
  */
 
 import type { Fix } from '../types';
