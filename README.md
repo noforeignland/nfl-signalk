@@ -35,11 +35,11 @@ On an older Signal K server, for example the one bundled with an older Venus OS,
 3. Hit "Save Configuration". The plugin starts right away and sends your boat's position about two minutes later
 
 ### Another track provider
-If another plugin already records your track and registers as a Track API provider, such as [signalk-parquet](https://github.com/motamman/signalk-parquet), you do not need the Tracks plugin. Enter its plugin id (`signalk-parquet`) under **Expert Settings -> Track provider**. It has to be recording `navigation.position` for your own vessel. The providers your server knows are listed at `/signalk/v2/api/tracks/_providers`.
+If another plugin already records your track and registers as a Track API provider, you do not need the Tracks plugin. Enter the id of that plugin under **Expert Settings -> Track provider**. It has to be recording `navigation.position` for your own vessel. The providers your server knows are listed at `/signalk/v2/api/tracks/_providers`.
 
 Glitch filtering is up to the provider you choose. This plugin uploads what it is given, so a single wrong GPS position returned by the provider ends up on noforeignland.com.
 
-Changing the provider does not upload anything again: the plugin continues from its last upload. Positions recorded more than once every 10 seconds by another provider are thinned to that spacing.
+Changing the provider does not upload anything again: the plugin continues from its last upload. Another provider is asked for no more positions than one every 10 seconds would make. Whether and how it thins its track to that number is up to the provider.
 
 ### More than one GNSS receiver
 The Tracks plugin records the position the server chooses for `navigation.position`. If you have several receivers (a GPS, an AIS transponder, a chart plotter), set a source priority for `navigation.position` under _Data -> Priorities_ in the Admin UI. Without one, positions from all receivers are mixed and the track zigzags.

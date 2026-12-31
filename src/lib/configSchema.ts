@@ -85,7 +85,7 @@ const groups = {
           Type.String({
             title: 'Track provider',
             description:
-              'Id of the plugin the track is read from through the Track API, for example "tracks" or "signalk-parquet". It has to be installed, enabled and recording navigation.position',
+              'Id of the plugin the track is read from through the Track API. The default, "tracks", is the Tracks plugin. It has to be installed, enabled and recording navigation.position',
             default: CONFIG_DEFAULTS.trackProvider,
           })
         ),
