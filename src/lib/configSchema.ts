@@ -84,7 +84,7 @@ const groups = {
           Type.Integer({
             title: 'Minimum time between uploaded positions in seconds',
             description:
-              'The Tracks plugin records a position every minute by default. Uploaded positions are kept at least this far apart (0 sends every recorded position)',
+              'The Tracks plugin records a position every 10 seconds by default. Uploaded positions are kept at least this far apart (0 sends every recorded position)',
             default: CONFIG_DEFAULTS.trackFrequency,
           })
         ),

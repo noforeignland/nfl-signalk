@@ -11,8 +11,8 @@ Effortlessly log your boat's movement to **noforeignland.com**
 * SK data paths about the plugin status for your own dashboard or Node Red coding
 
 ## Issues
-* Enable debug logging: Server -> Plugin Config -> Signal K to Noforeignland -> Enable debug log (top right)
-* Check logs: Server -> Server Log (in SignalK web UI)
+* Enable debug logging: Apps & Plugins -> Configuration -> Signal K to Noforeignland -> Enable debug log (top right)
+* Check logs: Server -> Server Logs (in SignalK web UI)
 * Report issues on [GitHub](https://github.com/noforeignland/nfl-signalk/issues)
 
 ## Requirements
@@ -30,12 +30,12 @@ Effortlessly log your boat's movement to **noforeignland.com**
 On an older Signal K server, for example the one bundled with an older Venus OS, use version 1.4 of this plugin: `npm i @noforeignland/signalk-to-noforeignland@1.4` in your Signal K directory. Version 2 reports "This version needs Signal K server 2.33 or later" there.
 
 ## Configuration
-1. Add your boat's API Key into the Server > Plugin Config > Signal K to Noforeignland > Boat API Key
-2. Hit "Submit"
-3. Restart the Signal K server
+1. Restart the Signal K server after installing the plugins
+2. Add your boat's API Key under _Apps & Plugins -> Configuration -> Signal K to Noforeignland -> Boat API Key_
+3. Hit "Save Configuration". The plugin starts right away and sends your boat's position about two minutes later
 
 ### More than one GNSS receiver
-The Tracks plugin records the position the server chooses for `navigation.position`. If you have several receivers (a GPS, an AIS transponder, a chart plotter), set a source priority for `navigation.position` under _Data -> Source Priority_ in the Admin UI. Without one, positions from all receivers are mixed and the track zigzags.
+The Tracks plugin records the position the server chooses for `navigation.position`. If you have several receivers (a GPS, an AIS transponder, a chart plotter), set a source priority for `navigation.position` under _Data -> Priorities_ in the Admin UI. Without one, positions from all receivers are mixed and the track zigzags.
 
 ### Advanced and Expert Settings
 * **Minimum boat move to upload** (default 80 m), **Minimum boat speed to upload** (default 1.5 knots) and **Minimum time between uploaded positions** (default 60 s) decide which recorded positions are sent, so swinging at anchor does not fill your track on noforeignland.com. The Tracks plugin keeps every recorded position regardless.
@@ -44,13 +44,13 @@ The Tracks plugin records the position the server chooses for `navigation.positi
 ## Upgrading from version 1
 Version 2 no longer records positions itself: the Tracks plugin does. An update of this plugin may not bring it along, so before or right after the update:
 1. Check that your Signal K server is 2.33 or later; update the server first if it is older.
-2. Install the **Tracks** plugin from the App Store (Appstore -> Available, search "Tracks").
-3. Make sure it is enabled under Server -> Plugin Config -> Tracks, and restart the Signal K server.
+2. Install the **Tracks** plugin from the App Store (Apps & Plugins -> Store, search "Tracks").
+3. Make sure it is enabled under Apps & Plugins -> Configuration -> Tracks, and restart the Signal K server.
 
 Until both are in place, the plugin status says "This version needs Signal K server 2.33 or later and the Tracks plugin" or "The Tracks plugin is not running", and nothing is uploaded. Positions from before the Tracks plugin first runs are not recorded, so install it early.
 
 * Positions that version 1 had recorded but not uploaded yet (`pending.jsonl`) are uploaded once on the first start, and the file is removed.
-* These settings are gone: **Position source device** (use _Data -> Source Priority_, see above), **Maximum velocity** (the Tracks plugin filters glitches), **Directory to cache tracks** and **Keep track files on disk** (the Tracks plugin keeps your track).
+* These settings are gone: **Position source device** (use _Data -> Priorities_, see above), **Maximum velocity** (the Tracks plugin filters glitches), **Directory to cache tracks** and **Keep track files on disk** (the Tracks plugin keeps your track).
 * An archive kept with "Keep track files on disk" (`sent.jsonl`) stays on your disk. To add it to your recorded track in the Tracks plugin:
   1. Log in to your Signal K device with SSH (PuTTY on Windows) and go to the folder with the archive:
      * Victron Cerbo GX: `cd /data/conf/signalk/plugin-config-data/signalk-to-noforeignland/nfl-track`
@@ -76,7 +76,7 @@ noforeignland.status_boolean    - number            - 0 = normal operation, 1 = 
 noforeignland.source            - string            - data source of navigation.position
 ```
 
-To get a Signal K notification when the plugin enters the error state, add a Zone rule on `noforeignland.status_boolean` (Server → Data Browser → the path → "Set Zones"): treat values `>= 1` as `alarm` (or `alert`). The plugin itself does not emit any `notifications.*` deltas.
+To get a Signal K notification when the plugin enters the error state, add a Zone rule on `noforeignland.status_boolean` (Data → Metadata → the path → "Add Zone"): treat values `>= 1` as `alarm` (or `alert`). The plugin itself does not emit any `notifications.*` deltas.
 
 ## Development
 
@@ -96,7 +96,7 @@ npm run validate     # Run all checks (typecheck + lint + test:coverage)
 # Victron Cerbo GX Users
 
 ## Limited storage
-Signal K can quickly exhaust the small onboard storage of the device, especially when a lot of logging is enabled and not properly configured. The Tracks plugin keeps the own vessel's track indefinitely, and other vessels for 30 days ("Days to keep another vessel after its last fix"). Its "Pause recording while navigation.state is one of" setting stops recording the own vessel while it is moored.
+Signal K can quickly exhaust the small onboard storage of the device, especially when a lot of logging is enabled and not properly configured. The Tracks plugin keeps the own vessel's track indefinitely, and other vessels' positions for 7 days ("Days to keep other vessels' positions"). Its "Pause recording while navigation.state is one of" setting stops recording the own vessel while it is moored.
 
 Vicron Energy addressed this here:
 https://www.victronenergy.com/live/venus-os:large#disk_space_issues_data_partition_full
