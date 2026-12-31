@@ -27,7 +27,9 @@ Effortlessly log your boat's movement to **noforeignland.com**
 > Note your Boat API Key is not available in the app. 
 > You must sign in to the **noforeignland.com** website (using the same authentication method you use for the app: Google. Facebook, Email).
 
-On an older Signal K server, for example the one bundled with an older Venus OS, use version 1.4 of this plugin: `npm i @noforeignland/signalk-to-noforeignland@1.4` in your Signal K directory. Version 2 reports "This version needs Signal K server 2.33 or later" there.
+On an older Signal K server, the plugin reports "This version needs Signal K server 2.33 or later". Update the server first. On a Victron GX device, Signal K comes with Venus OS Large, so update Venus OS to 3.86 or later.
+
+Version 1 of this plugin is not an alternative: **noforeignland.com** is going to switch off the API it uses, and then it can no longer upload anything.
 
 ## Configuration
 1. Restart the Signal K server after installing the plugins
@@ -50,7 +52,7 @@ The Tracks plugin records the position the server chooses for `navigation.positi
 
 ## Upgrading from version 1
 Version 2 no longer records positions itself: the Tracks plugin does. An update of this plugin may not bring it along, so before or right after the update:
-1. Check that your Signal K server is 2.33 or later; update the server first if it is older.
+1. Check that your Signal K server is 2.33 or later; update the server first if it is older. On a Victron GX device, that means Venus OS 3.86 or later.
 2. Install the **Tracks** plugin from the App Store (Apps & Plugins -> Store, search "Tracks").
 3. Make sure it is enabled under Apps & Plugins -> Configuration -> Tracks, and restart the Signal K server.
 

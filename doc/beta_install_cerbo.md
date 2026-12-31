@@ -6,12 +6,7 @@ It is recommended to enable the Debug Log for this plugin in Server -> Plugin Co
 
 
 # Which version for your Venus OS
-Version 2 of this plugin needs Signal K server 2.33 or later and the Tracks plugin. The Signal K version shows on the Admin UI's Dashboard. If your Venus OS bundles an older Signal K server, stay on version 1.4:
-
-```
-cd /data/conf/signalk
-npm i @noforeignland/signalk-to-noforeignland@1.4
-```
+Version 2 of this plugin needs Signal K server 2.33 or later and the Tracks plugin. Venus OS Large bundles such a server from version 3.86 on. The Signal K version shows on the Admin UI's Dashboard. If yours is older, update Venus OS first.
 
 # Pre-requirements
 On the Cerbo GUI enable SSH access and set a afmin password

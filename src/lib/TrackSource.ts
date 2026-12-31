@@ -21,7 +21,7 @@ export class TrackApiUnsupportedError extends Error {
   constructor() {
     super(
       'This version needs Signal K server 2.33 or later and a track provider such as ' +
-        'the Tracks plugin. On an older server, use version 1.4 of this plugin.'
+        'the Tracks plugin. Update the server. On a Victron GX device, update Venus OS to 3.86 or later.'
     );
     this.name = 'TrackApiUnsupportedError';
   }

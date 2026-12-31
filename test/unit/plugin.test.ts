@@ -68,13 +68,15 @@ describe('plugin start', () => {
     );
   });
 
-  it('refuses to start on a server without the Track API, naming the version to use instead', async () => {
+  it('refuses to start on a server without the Track API, asking to update it', async () => {
     const app = createMockApp({ dataDir });
     await createPlugin(app).start(CONFIG, vi.fn());
     expect(app._mocks.setPluginError).toHaveBeenCalledWith(
       expect.stringContaining('Signal K server 2.33 or later')
     );
-    expect(app._mocks.setPluginError).toHaveBeenCalledWith(expect.stringContaining('version 1.4'));
+    expect(app._mocks.setPluginError).toHaveBeenCalledWith(
+      expect.stringContaining('Update the server')
+    );
   });
 });
 
