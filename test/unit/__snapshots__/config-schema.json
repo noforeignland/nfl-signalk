@@ -45,10 +45,16 @@
     "expert": {
       "type": "object",
       "properties": {
+        "trackProvider": {
+          "type": "string",
+          "title": "Track provider",
+          "description": "Id of the plugin the track is read from through the Track API. The default, \"tracks\", is the Tracks plugin. It has to be installed, enabled and recording navigation.position",
+          "default": "tracks"
+        },
         "trackFrequency": {
           "type": "integer",
           "title": "Minimum time between uploaded positions in seconds",
-          "description": "The Tracks plugin records a position every 10 seconds by default. Uploaded positions are kept at least this far apart (0 sends every recorded position)",
+          "description": "Uploaded positions are kept at least this far apart (0 sends every position the track provider returns)",
           "default": 60
         },
         "apiCron": {

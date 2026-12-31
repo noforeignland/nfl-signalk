@@ -17,6 +17,7 @@ export const CONFIG_DEFAULTS = {
   trackFrequency: 60,
   apiCron: '*/10 * * * *',
   apiTimeout: 30,
+  trackProvider: 'tracks',
 } as const;
 
 // Every property is optional: the stored configuration may lack any of them,
@@ -80,11 +81,19 @@ const groups = {
   expert: Type.Optional(
     Type.Object(
       {
+        trackProvider: Type.Optional(
+          Type.String({
+            title: 'Track provider',
+            description:
+              'Id of the plugin the track is read from through the Track API. The default, "tracks", is the Tracks plugin. It has to be installed, enabled and recording navigation.position',
+            default: CONFIG_DEFAULTS.trackProvider,
+          })
+        ),
         trackFrequency: Type.Optional(
           Type.Integer({
             title: 'Minimum time between uploaded positions in seconds',
             description:
-              'The Tracks plugin records a position every 10 seconds by default. Uploaded positions are kept at least this far apart (0 sends every recorded position)',
+              'Uploaded positions are kept at least this far apart (0 sends every position the track provider returns)',
             default: CONFIG_DEFAULTS.trackFrequency,
           })
         ),

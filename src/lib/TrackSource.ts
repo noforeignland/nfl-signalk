@@ -1,34 +1,43 @@
 /**
- * Reads the own vessel's recorded track from the Tracks plugin through the
- * server's Track API.
+ * Reads the own vessel's recorded track through the server's Track API, from
+ * the Tracks plugin unless another provider is configured.
  */
 
 import { Temporal } from '@js-temporal/polyfill';
 import { Type, type Static } from 'typebox';
 import { Value } from 'typebox/value';
 import type { Fix, SignalKApp, TrackApi } from '../types';
+import { CONFIG_DEFAULTS } from './configSchema';
 
-/** The Tracks plugin's id, under which it registers as a Track API provider. */
-export const TRACKS_PROVIDER_ID = 'tracks';
+/**
+ * The spacing of fixes asked of a provider other than the Tracks plugin. Such a
+ * provider may hold every position received, and thins a long window to a point
+ * budget of its own unless given one.
+ */
+const OTHER_PROVIDER_SPACING_MS = 10_000;
 
 /** The server predates the Track API (signalk-server < 2.33). */
 export class TrackApiUnsupportedError extends Error {
   constructor() {
     super(
-      'This version needs Signal K server 2.33 or later and the Tracks plugin. ' +
-        'On an older server, use version 1.4 of this plugin.'
+      'This version needs Signal K server 2.33 or later and a track provider such as ' +
+        'the Tracks plugin. On an older server, use version 1.4 of this plugin.'
     );
     this.name = 'TrackApiUnsupportedError';
   }
 }
 
-/** The Tracks plugin is not installed, not enabled, or not started yet. */
-export class TracksNotRunningError extends Error {
-  constructor(cause: unknown) {
-    super('The Tracks plugin is not running. Install it from the App Store and enable it.', {
-      cause,
-    });
-    this.name = 'TracksNotRunningError';
+/** The configured track provider is not installed, not enabled, or not started yet. */
+export class TrackProviderUnavailableError extends Error {
+  constructor(providerId: string, cause: unknown) {
+    super(
+      providerId === CONFIG_DEFAULTS.trackProvider
+        ? 'The Tracks plugin is not running. Install it from the App Store and enable it.'
+        : `The track provider "${providerId}" is not available. Enable that plugin, or change ` +
+            '"Track provider" in the Expert Settings.',
+      { cause }
+    );
+    this.name = 'TrackProviderUnavailableError';
   }
 }
 
@@ -52,7 +61,10 @@ const TracksResponseSchema = Type.Object({
 export type TracksResponse = Static<typeof TracksResponseSchema>;
 
 export class TrackSource {
-  constructor(private readonly app: SignalKApp) {}
+  constructor(
+    private readonly app: SignalKApp,
+    private readonly providerId: string
+  ) {}
 
   /** The own vessel's fixes recorded after `afterMs`, oldest first. */
   async fixesAfter(afterMs: number): Promise<Fix[]> {
@@ -62,9 +74,9 @@ export class TrackSource {
 
     let api: TrackApi;
     try {
-      api = await this.app.getTrackApi(TRACKS_PROVIDER_ID);
+      api = await this.app.getTrackApi(this.providerId);
     } catch (err) {
-      throw new TracksNotRunningError(err);
+      throw new TrackProviderUnavailableError(this.providerId, err);
     }
 
     // Without `to`, the window runs to now and includes the newest fix.
@@ -72,9 +84,14 @@ export class TrackSource {
       contexts: ['vessels.self'],
       from: Temporal.Instant.fromEpochMilliseconds(afterMs + 1),
       times: true,
+      ...(this.providerId !== CONFIG_DEFAULTS.trackProvider && {
+        maxPoints: Math.max(1, Math.ceil((Date.now() - afterMs) / OTHER_PROVIDER_SPACING_MS)),
+      }),
     });
     if (!Value.Check(TracksResponseSchema, response)) {
-      throw new Error('The Tracks plugin answered with a track in an unexpected shape');
+      throw new Error(
+        `The track provider "${this.providerId}" answered with a track in an unexpected shape`
+      );
     }
     return toFixes(response, afterMs);
   }

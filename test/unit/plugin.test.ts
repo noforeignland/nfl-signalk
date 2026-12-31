@@ -78,6 +78,23 @@ describe('plugin start', () => {
   });
 });
 
+describe('track provider setting', () => {
+  it('reads the track from the configured provider', async () => {
+    vi.useFakeTimers();
+    const app = createMockApp({ dataDir, trackApi: oneFixAfterCursor });
+    const getTrackApi = vi.spyOn(app, 'getTrackApi');
+    const plugin = createPlugin(app);
+
+    await plugin.start({ ...CONFIG, expert: { trackProvider: 'signalk-parquet' } }, vi.fn());
+    await vi.advanceTimersByTimeAsync(FIRST_PASS_DELAY_MS);
+
+    await vi.waitFor(() => {
+      expect(getTrackApi).toHaveBeenCalledWith('signalk-parquet');
+    });
+    await plugin.stop();
+  });
+});
+
 describe('plugin stop', () => {
   it('leaves the status alone when a pass finishes after the plugin stopped', async () => {
     vi.useFakeTimers();

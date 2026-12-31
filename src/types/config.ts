@@ -34,6 +34,7 @@ export interface FlatConfig {
   trackFrequency: number;
   apiCron: string;
   apiTimeout: number;
+  trackProvider: string;
 }
 
 export type { ConfigSchema } from '../lib/configSchema';

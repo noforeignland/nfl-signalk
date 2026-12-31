@@ -1,9 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  TRACKS_PROVIDER_ID,
   TrackApiUnsupportedError,
+  TrackProviderUnavailableError,
   TrackSource,
-  TracksNotRunningError,
   toFixes,
   type TracksResponse,
 } from '../../src/lib/TrackSource';
@@ -96,17 +95,29 @@ describe('TrackSource.fixesAfter', () => {
     const app = createMockApp({ trackApi: { getTracks } });
     const getTrackApi = vi.spyOn(app, 'getTrackApi');
 
-    await new TrackSource(app).fixesAfter(1_000);
+    await new TrackSource(app, 'tracks').fixesAfter(1_000);
 
-    expect(getTrackApi).toHaveBeenCalledWith(TRACKS_PROVIDER_ID);
+    expect(getTrackApi).toHaveBeenCalledWith('tracks');
     const query = getTracks.mock.calls[0][0];
     expect(query.contexts).toEqual(['vessels.self']);
     expect(query.times).toBe(true);
     expect(query.from?.epochMilliseconds).toBe(1_001);
+    expect(query.maxPoints).toBeUndefined();
+  });
+
+  it('asks another configured provider for a fix every 10 seconds over the window', async () => {
+    const getTracks = vi.fn<TrackApi['getTracks']>(() => Promise.resolve({ features: [] }));
+    const app = createMockApp({ trackApi: { getTracks } });
+    const getTrackApi = vi.spyOn(app, 'getTrackApi');
+
+    await new TrackSource(app, 'signalk-parquet').fixesAfter(Date.now() - 7 * 86_400_000);
+
+    expect(getTrackApi).toHaveBeenCalledWith('signalk-parquet');
+    expect(getTracks.mock.calls[0][0].maxPoints).toBeCloseTo(60_480, -1);
   });
 
   it('reports a server without the Track API', async () => {
-    const source = new TrackSource(createMockApp());
+    const source = new TrackSource(createMockApp(), 'tracks');
     await expect(source.fixesAfter(0)).rejects.toBeInstanceOf(TrackApiUnsupportedError);
   });
 
@@ -114,13 +125,23 @@ describe('TrackSource.fixesAfter', () => {
     const app = createMockApp();
     app.getTrackApi = (): Promise<TrackApi> =>
       Promise.reject(new Error("Track api provider 'tracks' not found"));
-    await expect(new TrackSource(app).fixesAfter(0)).rejects.toBeInstanceOf(TracksNotRunningError);
+    await expect(new TrackSource(app, 'tracks').fixesAfter(0)).rejects.toThrow(
+      'The Tracks plugin is not running'
+    );
+  });
+
+  it('names another provider that is missing', async () => {
+    const app = createMockApp();
+    app.getTrackApi = (): Promise<TrackApi> => Promise.reject(new Error('not found'));
+    const result = new TrackSource(app, 'signalk-parquet').fixesAfter(0);
+    await expect(result).rejects.toBeInstanceOf(TrackProviderUnavailableError);
+    await expect(result).rejects.toThrow('"signalk-parquet" is not available');
   });
 
   it('refuses an answer in an unexpected shape', async () => {
     const app = createMockApp({
       trackApi: { getTracks: () => Promise.resolve({ type: 'FeatureCollection' }) },
     });
-    await expect(new TrackSource(app).fixesAfter(0)).rejects.toThrow('unexpected shape');
+    await expect(new TrackSource(app, 'tracks').fixesAfter(0)).rejects.toThrow('unexpected shape');
   });
 });

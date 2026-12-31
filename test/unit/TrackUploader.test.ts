@@ -31,6 +31,7 @@ function makeConfig(overrides: Partial<FlatConfig> = {}): FlatConfig {
     trackFrequency: 0,
     apiCron: '* * * * *',
     apiTimeout: 30,
+    trackProvider: 'tracks',
     ...overrides,
   };
 }

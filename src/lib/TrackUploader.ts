@@ -1,5 +1,5 @@
 /**
- * One upload pass, run on every cron tick: what the Tracks plugin recorded
+ * One upload pass, run on every cron tick: what the track provider recorded
  * since the last pass, filtered, uploaded in chunks.
  */
 
@@ -20,13 +20,13 @@ export interface UploaderDeps {
   saveState: (state: UploadState) => Promise<void>;
   readPending: () => Promise<Fix[]>;
   replacePending: (remaining: readonly Fix[]) => Promise<void>;
-  /** The live position, for a keep-alive while the Tracks plugin has nothing new. */
+  /** The live position, for a keep-alive while the track provider has nothing new. */
   currentFix: () => Fix | null;
   debug: (...args: unknown[]) => void;
 }
 
 export interface PassResult {
-  /** The newest fix the Tracks plugin has recorded, if this pass saw one. */
+  /** The newest fix the track provider has recorded, if this pass saw one. */
   newestRecorded?: Fix;
   /** Fixes NFL accepted in this pass. */
   uploaded: number;
@@ -70,7 +70,7 @@ export class TrackUploader {
       uploaded += chunk.length;
       const last = chunk[chunk.length - 1];
       // A keep-alive from the live position may be newer than anything the
-      // Tracks plugin has recorded yet; the cursor stays on recorded fixes so
+      // track provider has recorded yet; the cursor stays on recorded fixes so
       // none of those is skipped. The spacing rule drops any older than it.
       if (recorded.includes(last)) {
         state.cursor = last.time;
